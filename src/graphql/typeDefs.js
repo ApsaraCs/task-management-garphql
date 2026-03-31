@@ -28,6 +28,8 @@ const typeDefs = `#graphql
   type TaskConnection {
     tasks: [Task!]!
     totalCount: Int!
+    total_page_count: Int!
+    current_page: Int!
   }
 
   input RegisterInput {
@@ -54,7 +56,7 @@ const typeDefs = `#graphql
       status: TaskStatus
       search: String
       limit: Int
-      offset: Int
+      page_no: Int
     ): TaskConnection!
   }
 

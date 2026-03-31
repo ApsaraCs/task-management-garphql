@@ -41,7 +41,7 @@ const resolvers = {
         status: args.status,
         search: args.search,
         limit: args.limit,
-        offset: args.offset,
+        pageNo: args.page_no,
       });
     },
   },

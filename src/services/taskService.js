@@ -21,10 +21,10 @@ async function getByIdForUser(taskId, userId) {
   return mapTaskRow(rows[0]);
 }
 
-async function listForUser(userId, { status, search, limit = 20, offset = 0 }) {
+async function listForUser(userId, { status, search, limit = 20, pageNo = 1 }) {
   const pool = getPool();
   const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
-  const safeOffset = Math.max(Number(offset) || 0, 0);
+  const requestedPage = Math.max(Number(pageNo) || 1, 1);
 
   const conditions = ['user_id = ?'];
   const params = [userId];
@@ -50,14 +50,22 @@ async function listForUser(userId, { status, search, limit = 20, offset = 0 }) {
   );
   const totalCount = Number(countRows[0]?.total) || 0;
 
+  const total_page_count =
+    totalCount === 0 ? 0 : Math.ceil(totalCount / safeLimit);
+  const current_page =
+    total_page_count === 0 ? 1 : Math.min(requestedPage, total_page_count);
+  const skip = (current_page - 1) * safeLimit;
+
   const [rows] = await pool.query(
     `SELECT id, user_id, title, description, status, created_at, updated_at FROM tasks WHERE ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
-    [...params, safeLimit, safeOffset]
+    [...params, safeLimit, skip]
   );
 
   return {
     tasks: rows.map(mapTaskRow),
     totalCount,
+    total_page_count,
+    current_page,
   };
 }
 
